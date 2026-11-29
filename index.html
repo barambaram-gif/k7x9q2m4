@@ -99,6 +99,7 @@ h2{margin:0;font-family:'Saira Condensed',sans-serif;font-size:24px;font-weight:
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script>
 'use strict';
+const APPV='29 nov 2026 · 9';
 /* ───────── DATI: ESERCIZI E PIANO ───────── */
 const N='https://www.nasm.org/resource-center/exercise-library/';
 const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -573,6 +574,7 @@ function vBio(){
   h+=rows.map(r=>'<div class="meal"><div class="row sp"><span class="lbl">'+r[1]+'</span><span><input class="in" data-bio="'+r[0]+'" inputmode="decimal" value="'+b[r[0]]+'" style="width:96px;height:44px;font-size:24px"> <span class="small">'+r[2]+'</span></span></div><div style="font-size:13px;color:var(--tx2);margin-top:6px">'+r[3]+'</div></div>').join('');
   h+='<div class="card" style="margin-top:12px"><div class="lbl">Soglie per la proposta di scarico</div><div style="font-size:14px;color:var(--tx2);margin:6px 0 10px">Si valutano le ultime sedute registrate. Lo scarico viene solo proposto: lo decidi tu.</div>'+[['window','Sedute valutate'],['rirMax','RIR medio massimo'],['lowMin','Sedute con RIR basso per proporre'],['poorMin','Sedute con recupero scarso per proporre']].map(r=>'<div class="row sp" style="margin:6px 0"><span class="small">'+r[1]+'</span><input class="in" data-cfg="'+r[0]+'" inputmode="numeric" value="'+S.cfg[r[0]]+'" style="width:72px"></div>').join('')+'</div>';
   h+='<div class="card" style="margin-top:12px"><div class="lbl">Intensità cardio</div><div style="font-size:14px;color:var(--tx2);margin-top:4px">Gli allenamenti con i pesi non richiedono frequenze elevate. Il cardio intenso (HIIT) resta rinviato finché la sciatica non è chiarita; nel frattempo vanno bene camminate e nuoto leggero.</div></div>';
+  h+='<div class="small" style="margin-top:28px;text-align:center">Versione app: '+APPV+'</div>';
   return h;
 }
 
@@ -687,7 +689,10 @@ function parse(p){
 }
 /* avvio */
 load();save();render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update();});}).catch(()=>{});
+  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||S.cur)return;rl=true;location.reload();});
+}
 </script>
 </body>
 </html>
