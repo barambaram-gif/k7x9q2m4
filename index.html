@@ -99,7 +99,7 @@ h2{margin:0;font-family:'Saira Condensed',sans-serif;font-size:24px;font-weight:
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script>
 'use strict';
-const APPV='29 nov 2026 · 10';
+const APPV='29 nov 2026 · 11';
 /* ───────── DATI: ESERCIZI E PIANO ───────── */
 const N='https://www.nasm.org/resource-center/exercise-library/';
 const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -279,6 +279,8 @@ function load(){
   if(!S.nutritionPlans.current)S.nutritionPlans.current={kcalAdj:0,since:null};
   {const have=new Set(S.extracted.map(x=>x.id));ROWS0.forEach(r=>{if(!have.has(r.id))S.extracted.push(Object.assign({},r));});}
   if(!S.start)S.start=today();
+  // nuova scheda del 29/11/2026: il ciclo di 12 settimane riparte da zero (una sola volta)
+  if(!S.planReset261129){if(S.start<'2026-11-29'){(S.meta.log=S.meta.log||[]).push({at:today(),start:S.start,newStart:'2026-11-29',reason:'nuova scheda'});S.start='2026-11-29';}S.forceDeload=null;S.planReset261129=true;}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function wRaw(){const a=new Date(S.start+'T12:00:00'),b=new Date();return Math.max(1,Math.floor((b-a)/(7*864e5))+1);}
